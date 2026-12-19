@@ -1,5 +1,7 @@
 ﻿> [English](README.md) · **简体中文**
 
+[![CI](https://github.com/Daemon0228/coding-agent-harness/actions/workflows/ci.yml/badge.svg)](https://github.com/Daemon0228/coding-agent-harness/actions/workflows/ci.yml)
+
 # mini-harness
 
 一个不依赖 Agent 框架的轻量 Coding Agent Harness（Python，openai SDK + pydantic + tiktoken）。
@@ -53,7 +55,8 @@ python -m venv .venv && .venv/Scripts/pip install -r requirements.txt
 .venv/Scripts/python -m harness "修复 xxx 并跑通测试" --workspace path/to/repo --strategy summarize --subagent \
     --mcp-config mcp.json --trace runs/t.jsonl
 .venv/Scripts/python -m pytest -q                       # 单元测试
-.venv/Scripts/python eval/validate_tasks.py             # 校验评测题
+.venv/Scripts/python eval/validate_tasks.py             # 校验 30 道基础评测题
+.venv/Scripts/python eval/verify_results.py             # 离线复算 356 次运行结果与配对 bootstrap 95% CI
 .venv/Scripts/python eval/run_eval.py --tag full        # 跑评测（可续跑）
 .venv/Scripts/python eval/summarize_results.py --tag full
 ```
@@ -67,7 +70,7 @@ python -m venv .venv && .venv/Scripts/pip install -r requirements.txt
 - 模型：deepseek-v4.1-flash（thinking 关闭，temperature 0），最多 40 步。
 - 压缩参数：trigger 8k / target 5k，最近 4 轮原样保留。这是有意设置的"预算受限"场景，不是模型的真实窗口上限。
 - token 统计：用 API 返回的 usage，包含摘要调用和子 Agent 的消耗。费用按 DeepSeek 非高峰价计算：未命中缓存 1 元、命中 0.02 元、输出 4 元 / 百万 token。
-- 原始数据：`runs/eval/full/`（4 种配置 × 30 题 = 120 次运行）、`runs/eval/subforce/`（补充实验 16 次）、`runs/eval/v2/`（spill 实验）、`runs/eval/v3/`（spill_append vs spill，60 次）、`runs/eval/hard2/`（难题集 4 配置 × 10 题 = 40 次）。每次运行都有 jsonl 轨迹，汇总表见 `summary.md`。
+- 原始逐题数据：全部 5 批共 **356 次**去重运行的逐题原始记录已随仓提交在 [`eval/results/runs.csv`](eval/results/runs.csv)，运行 `python eval/verify_results.py` 即可离线复算各策略均值与配对 bootstrap 95% 置信区间（无需联网）。完整轨迹日志见本地 `runs/eval/`。
 - 难题集复现：`python eval/tools/build_hard.py` 生成 `eval/tasks_hard/`，再 `python eval/run_eval.py --tag hard --task-dir eval/tasks_hard --configs baseline,summarize,spill,spill_append`。
 
 ### 主实验（30 题 × 4 种配置）

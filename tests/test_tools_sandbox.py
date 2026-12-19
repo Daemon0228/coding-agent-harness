@@ -76,7 +76,7 @@ def test_shell_env_scrubbed_and_timeout(tmp_path, monkeypatch):
     monkeypatch.setenv("MY_API_KEY", "secret123")
     sb, reg = make(tmp_path)
     assert "secret123" not in call(reg, "run_shell", command="env").content
-    r = call(reg, "run_shell", command="sleep 5", timeout=1)
+    r = call(reg, "run_shell", command="python3 -c 'import time; time.sleep(5)'", timeout=1)
     assert "timed out" in r.content
 
 

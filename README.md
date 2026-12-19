@@ -12,6 +12,7 @@
 </p>
 
 <p>
+  <a href="https://github.com/Daemon0228/coding-agent-harness/actions/workflows/ci.yml"><img src="https://github.com/Daemon0228/coding-agent-harness/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <img src="https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square" alt="Python 3.10+" />
   <img src="https://img.shields.io/badge/Core-OpenAI_SDK_%7C_Pydantic_%7C_MCP-0f766e?style=flat-square" alt="Core" />
   <img src="https://img.shields.io/badge/Eval-350%2B_Runs_%7C_Paired_Bootstrap-2563eb?style=flat-square" alt="Eval" />
@@ -71,7 +72,7 @@ Evaluated with SWE-bench–style hidden tests on a 3.5k-LOC Python repository (`
 ### Core Takeaway
 > **Context compaction is not a "better default" — it is a last-resort guardrail when context genuinely overflows the window.** When Prompt Cache hit pricing is 1/50th of uncached prefill, premature compaction destroys prefix cache hits and triggers re-reads (2.1–3.7× higher cost). Prioritize **disk artifact offloading** for bulky outputs and reserve LLM summarization strictly for high-watermark overflow with hysteresis. Forced Subagent delegation reduces main-agent input by **36%**, while total tokens remain flat.
 
-See [README_ZH.md](README_ZH.md) for full statistical tables, confidence intervals, and design trade-offs.
+See [README_ZH.md](README_ZH.md) for full statistical tables, confidence intervals, and design trade-offs. Per-task raw results across all **356 runs** are committed in [`eval/results/runs.csv`](eval/results/runs.csv) and verified offline (including paired bootstrap 95% CIs) via `python eval/verify_results.py`.
 
 ---
 
@@ -84,6 +85,7 @@ python -m pip install -r requirements.txt
 python -m harness "Fix failing tests in repo" --workspace path/to/repo --strategy spill --mcp-config mcp.json --trace runs/trace.jsonl
 python -m pytest -q
 python eval/validate_tasks.py
+python eval/verify_results.py
 ```
 
 ## License

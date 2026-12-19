@@ -189,7 +189,7 @@ def test_append_summaries_freeze_old_summary():
     out = s.prepare(msgs, llm)
     assert out[2]["content"].endswith("SUMMARY ONE")
     s.rearm_at = 0  # 跳过防抖，直接测第二次摘要
-    out += history(6, tool_words=60, tier=TIER_KEEP)[2:]
+    out += history(8, tool_words=60, tier=TIER_KEEP)[2:]
     out2 = s.prepare(out, llm)
     assert out2[2]["content"].endswith("SUMMARY ONE")  # 旧摘要原样留在前缀里
     assert out2[3]["_meta"]["summary"] and out2[3]["content"].endswith("SUMMARY TWO")
