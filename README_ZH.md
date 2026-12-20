@@ -84,6 +84,10 @@ python -m venv .venv && .venv/Scripts/pip install -r requirements.txt
 
 ### 诊断题子集（8 道大日志/大数据题），含"强制委派"补充实验
 
+<p align="center">
+  <img src="docs/assets/cache-hit-drop-zh.png" alt="不同上下文策略下的 Prompt Cache 命中率下跌与 8 道诊断题费用对比" width="96%" />
+</p>
+
 | 配置 | 解决率 | 平均总 token | 其中主 Agent 输入 | 其中子 Agent | 平均峰值上下文 | delegate 次数 | 缓存命中 | 平均费用 |
 |---|---|---|---|---|---|---|---|---|
 | baseline | 8/8 | 124,241 | 121,805 | 0 | 13,268 | 0 | 77% | ¥0.040 |
@@ -101,7 +105,7 @@ python -m venv .venv && .venv/Scripts/pip install -r requirements.txt
    - 原因一：被裁掉的内容模型会再去读。read_file / grep / shell 的完全重复调用，baseline 只有 3 次，truncate 21 次，summarize 26 次；平均步数也从 8.4 增加到 10.4。
    - 原因二：每次压缩都改写历史前缀，prompt cache 失效。缓存命中从 76% 降到 66–70%。DeepSeek 的缓存命中价格只有未命中的 1/50，所以费用反而增加了约 30%。
    - 在这种"窗口足够、缓存很便宜"的条件下，不压缩才是最省钱的。压缩的价值在于窗口真正放不下的场景，或者需要控制单次请求延迟的场景。
-3. **Subagent 不会被模型主动使用**。只给出"建议委派"的提示时，120 次运行里 delegate 调用次数是 0。改成强制委派以后，8 道题里也只触发了 3 次和 5 次。一旦真的用了，主 Agent 的输入 token 降低 36%，峰值上下文降低 36%；但子 Agent 自己要花 3–4 万 token，总量并没有减少。
+3. **Subagent 不会被模型主动使用**。只给出"建议委派"的提示时，开启 subagent 的 30 次运行（`full` 120 次中）里 delegate 调用次数是 0。改成强制委派以后，8 道题里也只触发了 3 次和 5 次。一旦真的用了，主 Agent 的输入 token 降低 36%，峰值上下文降低 36%；但子 Agent 自己要花 3–4 万 token，总量并没有减少。
 4. **Agent 修改测试的情况**：有 28 次运行改动了 `tests/`，大多是新增测试，其中 t19、t27 的参考答案本身就要求改测试。判定用的是 Agent 看不到的隐藏测试，所以 resolved 仍然有效。
 
 ### v2：针对 v1 问题的改进（`spill` 策略）
@@ -156,6 +160,10 @@ spill 的回退压缩仍然从**最旧**的输出开始裁、而且会重写旧�
 ### 难题集：让上下文窗口真正成为瓶颈
 
 主实验是天花板效应（单次峰值最大才 22k，远低于模型窗口）。为此用 `eval/tools/build_hard.py` 确定性生成 10 道难题（多模块重构、>1MB 日志/CSV 诊断、跨文件 feature），峰值被推到原始题的 4–5 倍。题集约 23MB，不入库，可一键重算。
+
+<p align="center">
+  <img src="docs/assets/cost-vs-peak-zh.png" alt="10 道难题平均费用与上下文峰值对比" width="96%" />
+</p>
 
 | 配置（难题集 10 题，trigger 8k） | 解决率 | 平均费用 | 平均峰值上下文 | 平均步数 | 撞 max_steps |
 |---|---|---|---|---|---|

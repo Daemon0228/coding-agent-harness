@@ -62,12 +62,22 @@ Evaluated with SWE-bench–style hidden tests on a 3.5k-LOC Python repository (`
 
 ### 2. Hard Task Suite (10 Multi-Module & >1MB Log Tasks, `trigger=8k`)
 
+<p align="center">
+  <img src="docs/assets/cost-vs-peak-en.png" alt="Context compaction cut peak tokens 36-42% but raised total cost 2.15-3.68x" width="96%" />
+</p>
+
 | Strategy | Resolved | Avg Cost | Avg Peak Ctx | Avg Steps | Hit `max_steps` |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **`baseline` (no compaction)** | **8/10** | **¥0.122** | 29,661 | 28.1 | 3 |
 | `summarize` | 4/10 | ¥0.448 (+268%) | 17,145 (−42%) | 33.7 | 7 |
 | `spill` | 6/10 | ¥0.293 (+140%) | 17,909 (−40%) | 34.8 | 5 |
 | `spill_append` (newest-first) | 6/10 | ¥0.261 (+115%) | 18,994 (−36%) | 38.6 | 9 |
+
+### 3. Prompt Cache Economics (50:1 Uncached-to-Cached Input Pricing)
+
+<p align="center">
+  <img src="docs/assets/cache-hit-drop-en.png" alt="Prompt cache hit rate drop from 77% to 51% and cost impact on 8 diagnosis tasks" width="96%" />
+</p>
 
 ### Core Takeaway
 > **Context compaction is not a "better default" — it is a last-resort guardrail when context genuinely overflows the window.** When Prompt Cache hit pricing is 1/50th of uncached prefill, premature compaction destroys prefix cache hits and triggers re-reads (2.1–3.7× higher cost). Prioritize **disk artifact offloading** for bulky outputs and reserve LLM summarization strictly for high-watermark overflow with hysteresis. Forced Subagent delegation reduces main-agent input by **36%**, while total tokens remain flat.
