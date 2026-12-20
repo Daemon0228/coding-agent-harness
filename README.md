@@ -7,7 +7,7 @@
 <p>
   <a href="README_ZH.md">简体中文（含完整实验数据与逐项结论）</a> ·
   <a href="#architecture">Architecture</a> ·
-  <a href="#evaluation-results">Evaluation Results</a> ·
+  <a href="#key-engineering-findings-350-runs-paired-bootstrap-95-ci">Evaluation Results</a> ·
   <a href="#quick-start">Quick Start</a>
 </p>
 
